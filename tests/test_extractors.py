@@ -43,3 +43,12 @@ def test_arcteryx():
         assert i["url"].startswith("https://arcteryx.com/us/en/shop/")
         assert "imgix.net" in i["image"]
         assert i["name"]
+
+
+def test_carhartt_lista_incompleta_vira_parcial():
+    from tracker.browser import Partial
+    with fixture_page("carhartt_tiles.html") as pg:
+        pg.evaluate("document.body.insertAdjacentHTML('afterbegin', '<p>214 items</p>')")
+        with pytest.raises(Partial) as e:
+            carhartt.extract(pg)
+    assert len(e.value.items) == 5 and "7 de 214" in str(e.value)

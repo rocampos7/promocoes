@@ -58,3 +58,13 @@ def test_produto_volta_depois_de_sair_e_novo():
     d2 = day("d2", [])
     marked, _, _ = compare(st({"s1": "ok"}), [prod(A, 80)], [d1, d2])
     assert marked[0]["status"] == "NOVO"
+
+
+def test_fonte_parcial_nao_marca_saiu_nem_vira_referencia():
+    d1 = day("d1", [prod(A, 80), prod(B, 80)])
+    hoje = st({"s1": "parcial"})
+    marked, removed, _ = compare(hoje, [prod(A, 80)], [d1])
+    assert removed == [] and marked[0]["status"] == "MANTEVE"
+    d2 = {"date": "d2", "sources": hoje, "products": [prod(A, 80)]}
+    _, removed, ref = compare(st({"s1": "ok"}), [prod(A, 80), prod(B, 80)], [d1, d2])
+    assert ref == {"s1": "d1"} and removed == []     # dia parcial não serve de referência

@@ -4,10 +4,9 @@ A listagem carrega mais itens ao rolar.
 """
 from urllib.parse import urlsplit
 
-import logging
 import re
 
-from ..browser import expand, sweep
+from ..browser import Partial, expand, sweep
 from .util import from_ranges
 
 ITEM = ".qa--grid-product-tile"
@@ -37,8 +36,6 @@ def extract(page):
         return [new Set(t.map(e => e.dataset.productId)).size,
                 new Set(t.filter(e => e.querySelector('.qa--product-tile__prices')).map(e => e.dataset.productId)).size];
     }""")
-    if filled < total:
-        logging.getLogger("tracker").warning("arcteryx: %d de %d cartões com preço", filled, total)
     # links da listagem são relativos ao país/idioma: /us/en + /shop/mens/...
     m = re.match(r"^/[a-z]{2}/[a-z]{2}(?=/)", urlsplit(page.url).path)
     prefix = m.group(0) if m else "/us/en"
@@ -55,4 +52,6 @@ def extract(page):
         price, old, is_range = r
         out.append({"name": t["name"].strip(), "price": price, "old_price": old, "price_from": is_range,
                     "url": url, "image": t["image"], "currency": "USD"})
+    if filled < total:
+        raise Partial(out, f"só {filled} de {total} cartões foram montados com preço")
     return out

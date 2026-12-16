@@ -26,6 +26,15 @@ class Unavailable(Exception):
     """A loja respondeu com página de erro/manutenção."""
 
 
+class Partial(Exception):
+    """A listagem carregou só em parte. Leva os itens que vieram; a fonte vira "parcial"
+    e nada dela é marcado como SAIU nesse dia."""
+
+    def __init__(self, items, message):
+        super().__init__(message)
+        self.items = items
+
+
 @contextmanager
 def browser():
     with sync_playwright() as p:

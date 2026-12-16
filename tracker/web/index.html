@@ -152,7 +152,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = (v, cur) => new Intl.NumberFormat("pt-BR", {style:"currency", currency: cur || "USD"}).format(v);
 const fmtDate = d => new Date(d + "T12:00:00").toLocaleDateString("pt-BR", {weekday:"short", day:"2-digit", month:"short", year:"numeric"});
-const STATUS_LABEL = {ok:"ok", bloqueado:"bloqueou o acesso", indisponivel:"fora do ar / em manutenção", erro:"deu erro"};
+const STATUS_LABEL = {ok:"ok", bloqueado:"bloqueou o acesso", indisponivel:"fora do ar / em manutenção", erro:"deu erro", parcial:"carregou só parte da lista"};
 
 let dates = [], day = null, store = "", sort = "disc";
 
@@ -216,7 +216,7 @@ function renderHeader() {
   $("#n-new").textContent = s.novos + s.baixou;
   $("#n-all").textContent = s.total;
   const bad = day.sources.filter(x => x.status !== "ok");
-  $("#alerts").innerHTML = bad.length ? `<div class="alert">⚠️ Algumas fontes não puderam ser lidas neste dia (os produtos delas não foram marcados como “saiu”):
+  $("#alerts").innerHTML = bad.length ? `<div class="alert">⚠️ Algumas fontes tiveram problema neste dia (nada delas foi marcado como “saiu”):
     <ul>${bad.map(x => `<li><b>${esc(x.store)}</b>: ${STATUS_LABEL[x.status] || esc(x.status)} — <small>${esc(x.source.replace(/^https?:\/\/(www\.)?/, ""))}</small></li>`).join("")}</ul></div>` : "";
   const t = new Date(day.generated_at).toLocaleString("pt-BR", {dateStyle:"short", timeStyle:"short"});
   $("#foot").textContent = `Atualizado em ${t}. ${day.sources.length} fonte(s) consultada(s). Preços e disponibilidade podem mudar no site da loja.`;

@@ -5,7 +5,9 @@ A listagem mostra 24 por vez, com o botão "See 24 more".
 """
 from urllib.parse import urljoin
 
-from ..browser import expand
+import re
+
+from ..browser import Partial, expand
 from .util import from_ranges
 
 BASE = "https://www.carhartt.com"
@@ -27,8 +29,14 @@ JS = r"""
 """
 
 
+MORE = "button:has-text('See'):has-text('more'), a:has-text('See'):has-text('more')"
+
+
 def extract(page):
-    expand(page, ITEM, more_button="button:has-text('See'):has-text('more'), a:has-text('See'):has-text('more')")
+    errors = []
+    page.on("response", lambda r: errors.append(f"{r.status} {r.url[:100]}")
+            if r.status >= 400 and "carhartt.com" in r.url else None)
+    expand(page, ITEM, more_button=MORE)
     out, seen = [], set()
     for t in page.evaluate(JS):
         r = from_ranges(t["original"], t["now"])
@@ -42,4 +50,11 @@ def extract(page):
         out.append({"name": t["name"].title() if t["name"].isupper() else t["name"],
                     "price": price, "old_price": old, "price_from": is_range,
                     "url": url, "image": t["image"], "currency": "USD"})
+    m = re.search(r"([\d,]+)\s+items\b", page.inner_text("body"))
+    total, loaded = (int(m.group(1).replace(",", "")) if m else None), page.locator(ITEM).count()
+    if total and loaded < total:
+        more = page.locator(MORE).first
+        button = "visível" if more.count() and more.is_visible() else "não encontrado"
+        raise Partial(out, f"carregou {loaded} de {total} itens; botão 'See more': {button}; "
+                           f"respostas com erro: {errors[:3] or 'nenhuma'}")
     return out

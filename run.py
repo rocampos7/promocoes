@@ -57,7 +57,7 @@ def alerts_for(day, history, days_unavailable=3):
     """Fontes que merecem aviso: bloqueio, erro, ou indisponível por N dias seguidos."""
     out = []
     for s in day["sources"]:
-        if s["status"] in ("bloqueado", "erro"):
+        if s["status"] in ("bloqueado", "erro", "parcial"):
             out.append(f"{s['store']} ({s['source']}): {s['status']} — {s['message']}")
         elif s["status"] == "indisponivel":
             streak = 1

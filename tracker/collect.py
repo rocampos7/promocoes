@@ -2,7 +2,7 @@
 import logging
 from urllib.parse import urlsplit
 
-from .browser import browser, load, jsonld_blocks, Blocked, Unavailable
+from .browser import browser, load, jsonld_blocks, Blocked, Partial, Unavailable
 from .jsonld import parse_blocks
 from .sites import EXTRACTORS, feed
 
@@ -84,5 +84,7 @@ def _run(fn):
         return "bloqueado", str(e), []
     except Unavailable as e:
         return "indisponivel", str(e), []
+    except Partial as e:
+        return "parcial", str(e), e.items
     except Exception as e:  # noqa: BLE001 — uma loja com erro não derruba as outras
         return "erro", f"{type(e).__name__}: {e}"[:300], []
