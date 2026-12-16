@@ -4,3 +4,4 @@ __pycache__/
 site/
 probe-out/
 .venv/
+*.zip
