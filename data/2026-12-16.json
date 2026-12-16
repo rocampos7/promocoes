@@ -1,6 +1,6 @@
 {
  "date": "2026-12-16",
- "generated_at": "2026-12-16T20:54:35-03:00",
+ "generated_at": "2026-12-16T20:59:31-03:00",
  "first_run": true,
  "sources": [
   {
@@ -43,8 +43,8 @@
    "source": "https://www.carhartt.com/c/sale",
    "store": "Carhartt",
    "kind": "page",
-   "status": "ok",
-   "message": "extrator carhartt.com",
+   "status": "parcial",
+   "message": "carregou 24 de 214 itens; botão 'See more': visível; respostas com erro: nenhuma",
    "count": 21,
    "compared_with": null
   }
