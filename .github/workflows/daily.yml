@@ -44,6 +44,7 @@ jobs:
           # Feeds de afiliados (Settings → Secrets and variables → Actions). Vazios = ignorados.
           TNF_FEED_URL: ${{ secrets.TNF_FEED_URL }}
           COLUMBIA_FEED_URL: ${{ secrets.COLUMBIA_FEED_URL }}
+          NEWBALANCE_FEED_URL: ${{ secrets.NEWBALANCE_FEED_URL }}
         run: python run.py
 
       - name: Salvar o histórico no repositório

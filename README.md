@@ -29,9 +29,20 @@ sites.txt ──► run.py ──► tracker/collect.py ──► data/AAAA-MM-D
    indisponível por 3 dias seguidos, a execução no GitHub termina com falha, e o GitHub manda
    e-mail. Os dados são salvos e o site é publicado mesmo assim.
 
-### Patagonia
-A página não tem JSON-LD. O desconto é **por cor**, então cada produto+cor em promoção é um item,
-com o link já apontando para a cor (`...84684.html?dwvar_84684_color=WLWT`).
+### Lojas
+
+| Loja | Situação | Como é lida |
+|---|---|---|
+| Patagonia | ✅ (Web Specials às vezes em "manutenção") | extrator próprio; desconto **por cor**, cada produto+cor é um item (`...84684.html?dwvar_84684_color=WLWT`) |
+| Arc'teryx | ✅ | extrator próprio; percorre a página toda (os cartões só são montados quando aparecem na tela) |
+| Carhartt | ✅ | extrator próprio; clica em "See 24 more" até carregar tudo |
+| The North Face | 🚫 anti-robô (PerimeterX) | usar feed de afiliados |
+| Columbia | 🚫 anti-robô (PerimeterX/Cloudflare) | usar feed de afiliados |
+| New Balance | 🚫 403 do Akamai na página de ofertas | usar feed de afiliados |
+
+Quando a listagem mostra uma **faixa de preços** (ex.: "$900 riscado, $630 – $900"), o item é salvo
+com o menor preço atual e o menor preço original, marcado como "a partir de", e o desconto aparece
+como "até −30%".
 
 ## Colocar no ar (GitHub)
 
@@ -56,12 +67,12 @@ screenshot em `probe-out/`. Se não houver JSON-LD, crie `tracker/sites/<loja>.p
 função `extract(page)` que devolve `[{name, price, old_price, url, image, currency}]` e registre
 em `tracker/sites/__init__.py`.
 
-### Arquivos de afiliados (North Face, Columbia...)
-Os sites da North Face e da Columbia bloqueiam acesso automatizado. A alternativa oficial é o arquivo
+### Arquivos de afiliados (North Face, Columbia, New Balance...)
+Os sites da North Face, da Columbia e da New Balance bloqueiam acesso automatizado. A alternativa oficial é o arquivo
 de produtos do programa de afiliados de cada marca. Com a URL do arquivo em mãos:
 
-1. **Settings → Secrets and variables → Actions → New repository secret:** `TNF_FEED_URL` e/ou
-   `COLUMBIA_FEED_URL`.
+1. **Settings → Secrets and variables → Actions → New repository secret:** `TNF_FEED_URL`,
+   `COLUMBIA_FEED_URL` e/ou `NEWBALANCE_FEED_URL`.
 2. No `sites.txt`, descomente as linhas `feed "..." ${...}`.
 
 Aceita CSV/TSV (também `.gz`) com colunas comuns (`title`/`name`, `link`/`url`, `image_link`,

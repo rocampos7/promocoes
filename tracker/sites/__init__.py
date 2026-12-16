@@ -1,7 +1,9 @@
 """Extratores específicos por loja, usados quando a página não tem JSON-LD de produtos."""
-from . import patagonia
+from . import arcteryx, carhartt, patagonia
 
 # domínio (sem www) -> função(page) -> lista de produtos
 EXTRACTORS = {
     "patagonia.com": patagonia.extract,
+    "arcteryx.com": arcteryx.extract,
+    "carhartt.com": carhartt.extract,
 }

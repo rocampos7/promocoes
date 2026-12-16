@@ -74,3 +74,41 @@ def _all_text(page):
 def jsonld_blocks(page):
     return page.eval_on_selector_all(
         'script[type="application/ld+json"]', "els => els.map(e => e.textContent)")
+
+
+def expand(page, item_selector, more_button=None, max_rounds=25, pause_ms=1500):
+    """Carrega a listagem inteira como um visitante faria: rola até o fim e clica em
+    "ver mais" até o número de itens parar de crescer. Devolve quantos itens ficaram."""
+    last, stable = -1, 0
+    for _ in range(max_rounds):
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_timeout(pause_ms)
+        if more_button:
+            btn = page.locator(more_button).first
+            try:
+                if btn.count() and btn.is_visible():
+                    btn.click(timeout=5000)
+                    page.wait_for_timeout(pause_ms)
+            except Exception:
+                pass
+        n = page.locator(item_selector).count()
+        stable = stable + 1 if n == last else 0
+        if stable >= 2:          # duas rodadas sem crescer: acabou
+            break
+        last = n
+    return last
+
+
+def sweep(page, step_ratio=0.8, pause_ms=350, max_steps=200):
+    """Percorre a página de cima a baixo, uma tela por vez, para que sites que só
+    desenham o que está visível (listas virtualizadas) montem todos os cartões."""
+    page.evaluate("window.scrollTo(0, 0)")
+    page.wait_for_timeout(pause_ms)
+    for _ in range(max_steps):
+        done = page.evaluate(f"""() => {{
+            window.scrollBy(0, Math.round(window.innerHeight * {step_ratio}));
+            return window.scrollY + window.innerHeight >= document.body.scrollHeight - 2;
+        }}""")
+        page.wait_for_timeout(pause_ms)
+        if done:
+            break

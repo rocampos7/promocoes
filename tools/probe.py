@@ -11,8 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from tracker.browser import browser, load, jsonld_blocks, Blocked, Unavailable  # noqa: E402
-from tracker.collect import _from_page  # noqa: E402
-from tracker.config import Source, STORE_NAMES  # noqa: E402
+from tracker.collect import extract_from_page  # noqa: E402
 from tracker.jsonld import parse_blocks  # noqa: E402
 from tracker.urls import clean_url, store_name  # noqa: E402
 
@@ -31,8 +30,7 @@ with browser() as ctx:
             types, _ = parse_blocks(jsonld_blocks(page), page.url)
             print("  status:", status, "| título:", page.title())
             print("  tipos JSON-LD:", sorted(types) or "nenhum")
-            page.close()
-            items, method = _from_page(ctx, Source("page", STORE_NAMES.get(key, key), url, url))
+            items, method = extract_from_page(page)   # mesma página: uma visita só
         except (Blocked, Unavailable) as e:
             print(f"  {type(e).__name__.upper()}: {e}")
             continue

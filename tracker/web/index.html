@@ -84,6 +84,7 @@ h2 small{font-weight:400;color:var(--muted);font-size:13px}
 .prices{margin-top:auto;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
 .now{font-weight:700;font-size:16.5px;font-variant-numeric:tabular-nums}
 .was{color:var(--muted);text-decoration:line-through;font-size:13px}
+.from{width:100%;font-size:11.5px;color:var(--muted);margin-bottom:-4px}
 .drop{font-size:12px;color:var(--down)}
 
 .out{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-top:22px}
@@ -160,12 +161,12 @@ function card(p) {
     ? `<span class="drop">↓ antes ${money(p.prev_price, p.currency)}</span>` : "";
   const st = p.status === "NOVO" || p.status === "BAIXOU" ? `<span class="st ${p.status}">${p.status}</span>` : "";
   return `<a class="card" href="${esc(p.url)}" target="_blank" rel="noopener">
-    <div class="ph">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
-      <span class="off">−${p.discount_pct}%</span>${st}</div>
+    <div class="ph">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}
+      <span class="off">${p.price_from ? "até " : ""}−${p.discount_pct}%</span>${st}</div>
     <div class="body">
       <div class="store">${esc(p.store)}</div>
       <div class="name" title="${esc(p.name)}">${esc(p.name)}</div>
-      <div class="prices"><span class="now">${money(p.price, p.currency)}</span>
+      <div class="prices">${p.price_from ? `<span class="from">a partir de</span>` : ""}<span class="now">${money(p.price, p.currency)}</span>
         <span class="was">${money(p.old_price, p.currency)}</span></div>${drop}
     </div></a>`;
 }
@@ -183,8 +184,8 @@ function renderNew() {
   if (day.removed.length) {
     h += `<details class="out"><summary>🚪 Saíram de promoção <small style="color:var(--muted);font-weight:400">${day.removed.length}</small></summary><ul>` +
       day.removed.map(p => `<li><a href="${esc(p.url)}" target="_blank" rel="noopener">
-        ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<img alt="">`}
-        <span class="t"><div>${esc(p.name)}</div><small>${esc(p.store)} · era ${money(p.price, p.currency)} (−${p.discount_pct}%)</small></span></a></li>`).join("") +
+        ${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : `<img alt="">`}
+        <span class="t"><div>${esc(p.name)}</div><small>${esc(p.store)} · era ${p.price_from ? "a partir de " : ""}${money(p.price, p.currency)} (−${p.discount_pct}%)</small></span></a></li>`).join("") +
       `</ul></details>`;
   }
   $("#p-new").innerHTML = h;

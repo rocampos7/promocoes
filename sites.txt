@@ -7,9 +7,18 @@
 # não expor a URL com senha: ela é lida das variáveis de ambiente / GitHub Secrets.
 #   feed "Nome da Loja" ${NOME_DA_VARIAVEL}
 
+# Patagonia — Web Specials (estava "em manutenção" em 16/12) e guia de presentes
 https://www.patagonia.com/shop/web-specials
 https://www.patagonia.com/gift-guide/
+
+# Arc'teryx — sale masculino e feminino
+https://arcteryx.com/us/en/c/mens/sale/wid-rj01r0zl
+https://arcteryx.com/us/en/c/womens/sale/wid-rj01r0zl
+
+# Carhartt — Sale & Clearance (todas as categorias)
+https://www.carhartt.com/c/sale
 
 # Bloqueiam acesso automatizado (anti-robô). Ative quando tiver o feed de afiliados:
 # feed "The North Face" ${TNF_FEED_URL}
 # feed "Columbia" ${COLUMBIA_FEED_URL}
+# feed "New Balance" ${NEWBALANCE_FEED_URL}

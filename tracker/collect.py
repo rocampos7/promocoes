@@ -23,24 +23,29 @@ def normalize(p, store, source):
         "old_price": round(float(p["old_price"]), 2),
         "discount_pct": discount_pct(p["price"], p["old_price"]),
         "currency": p.get("currency") or "USD",
+        "price_from": bool(p.get("price_from")),   # True = "a partir de" (faixa de preços)
         "url": p["url"],
         "image": p.get("image"),
     }
 
 
+def extract_from_page(page):
+    """Produtos de uma página já carregada: JSON-LD primeiro, depois o extrator da loja."""
+    _, items = parse_blocks(jsonld_blocks(page), page.url)
+    items = [i for i in items if i["url"] and i["price"] and i["old_price"]]
+    if items:
+        return items, "json-ld"
+    host = urlsplit(page.url).netloc.lower().removeprefix("www.")
+    extractor = EXTRACTORS.get(host)
+    if extractor is None:
+        raise LookupError(f"sem JSON-LD de produtos e sem extrator para {host}")
+    return extractor(page), f"extrator {host}"
+
+
 def _from_page(ctx, src):
     page, _ = load(ctx, src.url)
     try:
-        _, items = parse_blocks(jsonld_blocks(page), page.url)
-        items = [i for i in items if i["url"] and i["price"] and i["old_price"]]
-        method = "json-ld"
-        if not items:
-            host = urlsplit(page.url).netloc.lower().removeprefix("www.")
-            extractor = EXTRACTORS.get(host)
-            if extractor is None:
-                raise LookupError(f"sem JSON-LD de produtos e sem extrator para {host}")
-            items, method = extractor(page), f"extrator {host}"
-        return items, method
+        return extract_from_page(page)
     finally:
         page.close()
 
