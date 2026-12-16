@@ -1,0 +1,15 @@
+# Uma fonte por linha. Linhas com # são ignoradas.
+#
+# Página de ofertas de uma loja (aberta com Playwright):
+#   https://www.loja.com/sale
+#
+# Arquivo de produtos de afiliados (CSV/TSV, pode ser .gz). Use ${VARIAVEL} para
+# não expor a URL com senha: ela é lida das variáveis de ambiente / GitHub Secrets.
+#   feed "Nome da Loja" ${NOME_DA_VARIAVEL}
+
+https://www.patagonia.com/shop/web-specials
+https://www.patagonia.com/gift-guide/
+
+# Bloqueiam acesso automatizado (anti-robô). Ative quando tiver o feed de afiliados:
+# feed "The North Face" ${TNF_FEED_URL}
+# feed "Columbia" ${COLUMBIA_FEED_URL}

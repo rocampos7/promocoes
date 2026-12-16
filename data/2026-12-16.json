@@ -1,0 +1,63 @@
+{
+ "date": "2026-12-16",
+ "generated_at": "2026-12-16T17:55:34-03:00",
+ "first_run": true,
+ "sources": [
+  {
+   "source": "https://www.patagonia.com/shop/web-specials",
+   "store": "Patagonia",
+   "kind": "page",
+   "status": "indisponivel",
+   "message": "HTTP 200, título 'Patagonia Outdoor Clothing & Gear', 'We’re working on it'",
+   "count": 0,
+   "compared_with": null
+  },
+  {
+   "source": "https://www.patagonia.com/gift-guide/",
+   "store": "Patagonia",
+   "kind": "page",
+   "status": "ok",
+   "message": "extrator patagonia.com",
+   "count": 2,
+   "compared_with": null
+  }
+ ],
+ "warnings": [],
+ "summary": {
+  "total": 2,
+  "novos": 2,
+  "baixou": 0,
+  "saiu": 0
+ },
+ "products": [
+  {
+   "id": "https://www.patagonia.com/product/womens-down-sweater-insulated-jacket/84684.html?dwvar_84684_color=WLWT",
+   "store": "Patagonia",
+   "source": "https://www.patagonia.com/gift-guide/",
+   "name": "W's Down Sweater™ – Wool White",
+   "price": 194.99,
+   "old_price": 279.0,
+   "discount_pct": 30,
+   "currency": "USD",
+   "url": "https://www.patagonia.com/product/womens-down-sweater-insulated-jacket/84684.html?dwvar_84684_color=WLWT",
+   "image": "https://dis.patagonia.com/dw/image/v2/BDJB_PRD/on/demandware.static/-/Sites-patagonia-master/default/dw7f37391a/images/hi-res/84684_WLWT.jpg?sw=256&sh=256&sfrm=png&q=95&bgcolor=f3f4ef",
+   "status": "NOVO",
+   "first_seen": "2026-12-16"
+  },
+  {
+   "id": "https://www.patagonia.com/product/womens-light-gust-jacket/20561.html?dwvar_20561_color=SHRB",
+   "store": "Patagonia",
+   "source": "https://www.patagonia.com/gift-guide/",
+   "name": "W's Light Gust Jacket – Shore Blue",
+   "price": 173.99,
+   "old_price": 249.0,
+   "discount_pct": 30,
+   "currency": "USD",
+   "url": "https://www.patagonia.com/product/womens-light-gust-jacket/20561.html?dwvar_20561_color=SHRB",
+   "image": "https://dis.patagonia.com/dw/image/v2/BDJB_PRD/on/demandware.static/-/Sites-patagonia-master/default/dwc62d3899/images/hi-res/20561_SHRB.jpg?sw=256&sh=256&sfrm=png&q=95&bgcolor=f3f4ef",
+   "status": "NOVO",
+   "first_seen": "2026-12-16"
+  }
+ ],
+ "removed": []
+}
