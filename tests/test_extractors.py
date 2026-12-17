@@ -52,3 +52,20 @@ def test_carhartt_lista_incompleta_vira_parcial():
         with pytest.raises(Partial) as e:
             carhartt.extract(pg)
     assert len(e.value.items) == 5 and "7 de 214" in str(e.value)
+
+
+def test_on(monkeypatch):
+    from tracker.sites import on
+    monkeypatch.setattr(on, "expand", lambda *a, **k: 0)
+    with fixture_page("on_cards.html") as pg:
+        items = on.extract(pg)
+    assert len(items) == 4                                    # "4 RESULTS" = completo, não parcial
+    for i in items:
+        assert i["price"] < i["old_price"]
+        assert i["url"].startswith("https://www.on.com/en-us/products/")
+        assert i["image"] and i["name"]
+    with fixture_page("on_cards.html") as pg:
+        pg.evaluate("document.querySelector('p').textContent = '513 RESULTS'")
+        from tracker.browser import Partial
+        with pytest.raises(Partial):
+            on.extract(pg)

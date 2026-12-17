@@ -91,8 +91,15 @@ def expand(page, item_selector, more_button=None, max_rounds=25, pause_ms=1500, 
     Problemas no clique vão para a lista `errors`, se dada (para diagnóstico)."""
     last, stable = -1, 0
     for _ in range(max_rounds):
-        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        # rola até o último item (dispara listas que crescem ao chegar no fim da grade)
+        # e depois até o fim da página
+        page.evaluate("""sel => {
+            const items = document.querySelectorAll(sel);
+            if (items.length) items[items.length - 1].scrollIntoView({block: "end"});
+        }""", item_selector)
         page.wait_for_timeout(pause_ms)
+        page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
+        page.wait_for_timeout(pause_ms // 3)
         if more_button:
             _click_more(page, page.locator(more_button).first, errors)
             page.wait_for_timeout(pause_ms)

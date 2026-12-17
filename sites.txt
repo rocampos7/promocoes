@@ -18,6 +18,9 @@ https://arcteryx.com/us/en/c/womens/sale/wid-rj01r0zl
 # Carhartt — Sale & Clearance (todas as categorias)
 https://www.carhartt.com/c/sale
 
+# On — "Last Season" (coleção da temporada passada, remarcada)
+https://www.on.com/en-us/shop/classics
+
 # Bloqueiam acesso automatizado (anti-robô). Ative quando tiver o feed de afiliados:
 # feed "The North Face" ${TNF_FEED_URL}
 # feed "Columbia" ${COLUMBIA_FEED_URL}

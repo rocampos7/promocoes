@@ -33,9 +33,10 @@ sites.txt ──► run.py ──► tracker/collect.py ──► data/AAAA-MM-D
 
 | Loja | Situação | Como é lida |
 |---|---|---|
-| Patagonia | ✅ (Web Specials às vezes em "manutenção") | extrator próprio; desconto **por cor**, cada produto+cor é um item (`...84684.html?dwvar_84684_color=WLWT`) |
+| Patagonia | ⚠️ no GitHub Actions a loja responde "em manutenção" | extrator próprio; desconto **por cor**, cada produto+cor é um item (`...84684.html?dwvar_84684_color=WLWT`) |
 | Arc'teryx | ✅ | extrator próprio; percorre a página toda (os cartões só são montados quando aparecem na tela) |
 | Carhartt | ✅ | extrator próprio; clica em "See 24 more" até carregar tudo |
+| On | ✅ | extrator próprio na página "Last Season"; clica em "Show more" até carregar tudo; cada produto+cor é um item |
 | The North Face | 🚫 anti-robô (PerimeterX) | usar feed de afiliados |
 | Columbia | 🚫 anti-robô (PerimeterX/Cloudflare) | usar feed de afiliados |
 | New Balance | 🚫 403 do Akamai na página de ofertas | usar feed de afiliados |
