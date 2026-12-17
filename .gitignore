@@ -5,3 +5,4 @@ site/
 probe-out/
 .venv/
 *.zip
+debug/

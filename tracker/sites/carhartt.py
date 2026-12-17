@@ -7,7 +7,7 @@ from urllib.parse import urljoin
 
 import re
 
-from ..browser import Partial, expand
+from ..browser import Partial, debug_screenshot, expand
 from .util import from_ranges
 
 BASE = "https://www.carhartt.com"
@@ -36,7 +36,7 @@ def extract(page):
     errors = []
     page.on("response", lambda r: errors.append(f"{r.status} {r.url[:100]}")
             if r.status >= 400 and "carhartt.com" in r.url else None)
-    expand(page, ITEM, more_button=MORE)
+    expand(page, ITEM, more_button=MORE, errors=errors)
     out, seen = [], set()
     for t in page.evaluate(JS):
         r = from_ranges(t["original"], t["now"])
@@ -55,6 +55,7 @@ def extract(page):
     if total and loaded < total:
         more = page.locator(MORE).first
         button = "visível" if more.count() and more.is_visible() else "não encontrado"
+        debug_screenshot(page, "carhartt")
         raise Partial(out, f"carregou {loaded} de {total} itens; botão 'See more': {button}; "
-                           f"respostas com erro: {errors[:3] or 'nenhuma'}")
+                           f"problemas: {errors[:3] or 'nenhum'}")
     return out

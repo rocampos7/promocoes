@@ -85,27 +85,58 @@ def jsonld_blocks(page):
         'script[type="application/ld+json"]', "els => els.map(e => e.textContent)")
 
 
-def expand(page, item_selector, more_button=None, max_rounds=25, pause_ms=1500):
+def expand(page, item_selector, more_button=None, max_rounds=25, pause_ms=1500, errors=None):
     """Carrega a listagem inteira como um visitante faria: rola até o fim e clica em
-    "ver mais" até o número de itens parar de crescer. Devolve quantos itens ficaram."""
+    "ver mais" até o número de itens parar de crescer. Devolve quantos itens ficaram.
+    Problemas no clique vão para a lista `errors`, se dada (para diagnóstico)."""
     last, stable = -1, 0
     for _ in range(max_rounds):
         page.evaluate("window.scrollTo(0, document.body.scrollHeight)")
         page.wait_for_timeout(pause_ms)
         if more_button:
-            btn = page.locator(more_button).first
-            try:
-                if btn.count() and btn.is_visible():
-                    btn.click(timeout=5000)
-                    page.wait_for_timeout(pause_ms)
-            except Exception:
-                pass
+            _click_more(page, page.locator(more_button).first, errors)
+            page.wait_for_timeout(pause_ms)
         n = page.locator(item_selector).count()
         stable = stable + 1 if n == last else 0
         if stable >= 2:          # duas rodadas sem crescer: acabou
             break
         last = n
     return last
+
+
+def _click_more(page, btn, errors):
+    try:
+        if not (btn.count() and btn.is_visible()):
+            return
+    except Exception:
+        return
+    try:
+        btn.scroll_into_view_if_needed(timeout=5000)
+        btn.click(timeout=5000)
+        return
+    except Exception as e:
+        if errors is not None:
+            errors.append(f"clique: {str(e).splitlines()[0][:150]}")
+    # Algo cobriu o botão (pop-up de newsletter, cookies...): fecha com Esc, como um
+    # visitante faria, e aciona o botão diretamente.
+    try:
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(500)
+        btn.dispatch_event("click")
+    except Exception as e:
+        if errors is not None:
+            errors.append(f"clique direto: {str(e).splitlines()[0][:150]}")
+
+
+def debug_screenshot(page, name):
+    """Salva captura em debug/ (o GitHub Actions anexa à execução quando há problema)."""
+    import pathlib
+    try:
+        d = pathlib.Path("debug")
+        d.mkdir(exist_ok=True)
+        page.screenshot(path=str(d / f"{name}.png"), full_page=False)
+    except Exception:
+        pass
 
 
 def sweep(page, step_ratio=0.8, pause_ms=350, max_steps=200):

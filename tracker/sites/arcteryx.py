@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 
 import re
 
-from ..browser import Partial, expand, sweep
+from ..browser import Partial, debug_screenshot, expand, sweep
 from .util import from_ranges
 
 ITEM = ".qa--grid-product-tile"
@@ -53,5 +53,6 @@ def extract(page):
         out.append({"name": t["name"].strip(), "price": price, "old_price": old, "price_from": is_range,
                     "url": url, "image": t["image"], "currency": "USD"})
     if filled < total:
+        debug_screenshot(page, "arcteryx")
         raise Partial(out, f"só {filled} de {total} cartões foram montados com preço")
     return out
