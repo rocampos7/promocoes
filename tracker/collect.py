@@ -2,6 +2,7 @@
 import logging
 from urllib.parse import urlsplit
 
+from .audience import classify
 from .browser import browser, load, jsonld_blocks, Blocked, Partial, Unavailable
 from .jsonld import parse_blocks
 from .sites import EXTRACTORS, feed
@@ -24,6 +25,7 @@ def normalize(p, store, source):
         "discount_pct": discount_pct(p["price"], p["old_price"]),
         "currency": p.get("currency") or "USD",
         "price_from": bool(p.get("price_from")),   # True = "a partir de" (faixa de preços)
+        "audience": p.get("audience") or classify(p.get("name"), p["url"]),  # mulher/homem/crianca/unissex
         "url": p["url"],
         "image": p.get("image"),
     }

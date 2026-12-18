@@ -5,6 +5,7 @@ promoção, compara com o dia anterior e publica um site (GitHub Pages) com:
 
 - **Novos hoje**: o que entrou em promoção, o que baixou de preço e o que saiu.
 - **Todas de hoje**: filtro por loja e ordenação por desconto ou preço.
+- **Público**: Todos · Adulto · Mulher · Homem · Criança (Mulher e Homem incluem itens unissex; Adulto exclui infantil). A escolha fica salva no navegador. Na Carhartt o público vem do próprio filtro de gênero da loja; nas outras, do nome e do link do produto.
 - **Seletor de data** para ver os dias anteriores.
 
 ## Como funciona

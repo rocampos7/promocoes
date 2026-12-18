@@ -40,7 +40,7 @@ def compare(statuses, products, history):
     for pid, prev in ref.items():
         if pid not in today_ids and prev["source"] in ok_today:
             r = {k: prev[k] for k in ("id", "store", "source", "name", "price", "old_price",
-                                      "discount_pct", "currency", "url", "image", "price_from") if k in prev}
+                                      "discount_pct", "currency", "url", "image", "price_from", "audience") if k in prev}
             r["status"] = "SAIU"
             r["first_seen"] = prev.get("first_seen")
             removed.append(r)
