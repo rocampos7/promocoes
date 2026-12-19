@@ -1,9 +1,11 @@
 """Coleta: visita cada fonte e devolve os produtos em promoção."""
 import logging
+import time
 from urllib.parse import urlsplit
 
+from . import polite
 from .audience import classify
-from .browser import browser, load, jsonld_blocks, Blocked, Partial, Unavailable
+from .browser import browser, load, jsonld_blocks, Blocked, Partial, RateLimited, Unavailable
 from .jsonld import parse_blocks
 from .sites import EXTRACTORS, feed
 
@@ -52,15 +54,46 @@ def _from_page(ctx, src):
         page.close()
 
 
-def collect(sources):
+def polite_visit(src, visit, robots, gate, sleep=time.sleep):
+    """Visita uma página respeitando robots.txt, o intervalo por domínio e o 429.
+    Depois de uma recusa, o domínio fica fechado até a próxima execução."""
+    host = polite.host_key(src.url)
+    if why := gate.closed(host):
+        raise Blocked(f"não visitada: {host} recusou antes nesta execução ({why})")
+    ok, why = robots.allowed(src.url)
+    if not ok:
+        gate.close(host, why)
+        raise Blocked(why)
+    for attempt in range(2):          # no máximo uma nova tentativa, e só para 429
+        gate.wait(host, robots.crawl_delay(src.url))
+        try:
+            return visit()
+        except RateLimited as e:
+            wait = e.retry_after if e.retry_after is not None else polite.DEFAULT_429_WAIT
+            if attempt or wait > polite.MAX_RETRY_AFTER:
+                gate.close(host, str(e))
+                raise
+            log.info("%s pediu para ir mais devagar; nova tentativa em %.0fs", host, wait)
+            sleep(wait)
+        except Blocked as e:
+            gate.close(host, str(e))
+            raise
+        finally:
+            gate.done(host)
+
+
+def collect(sources, robots=None, gate=None):
     """Devolve (status_por_fonte, produtos). Nunca lança: falhas viram status."""
     statuses, products = [], {}
     pages = [s for s in sources if s.kind == "page"]
     results = []
     if pages:
+        robots = robots or polite.Robots()
+        gate = gate or polite.HostGate()
         with browser() as ctx:
             for src in pages:
-                results.append((src, _run(lambda: _from_page(ctx, src))))
+                results.append((src, _run(lambda: polite_visit(
+                    src, lambda: _from_page(ctx, src), robots, gate))))
     for src in (s for s in sources if s.kind == "feed"):
         results.append((src, _run(lambda: (feed.fetch(src.url), "feed de afiliados"))))
 
