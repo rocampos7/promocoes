@@ -16,6 +16,7 @@ class Source:
     store: str       # nome de exibição da loja
     url: str         # URL real (com variáveis já expandidas)
     label: str       # identificador estável e seguro para mostrar (sem segredos)
+    local: bool = False  # True = coletada só no seu computador (python coletar_no_computador.py)
 
 
 def _expand(value: str) -> str:
@@ -34,6 +35,9 @@ def load_sources(path="sites.txt"):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
+            local = line.lower().startswith("local ")
+            if local:
+                line = line[6:].strip()
             if line.lower().startswith("feed "):
                 parts = shlex.split(line)
                 if len(parts) != 3:
@@ -45,9 +49,9 @@ def load_sources(path="sites.txt"):
                 except KeyError as e:
                     warnings.append(f"sites.txt:{n}: variável {e.args[0]} não definida; feed de {store} ignorado")
                     continue
-                sources.append(Source("feed", store, url, f"feed:{store}"))
+                sources.append(Source("feed", store, url, f"feed:{store}", local))
             else:
                 url = clean_url(line)
                 key = store_name(url)
-                sources.append(Source("page", STORE_NAMES.get(key, key.capitalize()), url, url))
+                sources.append(Source("page", STORE_NAMES.get(key, key.capitalize()), url, url, local))
     return sources, warnings

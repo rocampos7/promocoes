@@ -6,3 +6,4 @@ probe-out/
 .venv/
 *.zip
 debug/
+coleta-local.log

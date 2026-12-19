@@ -25,3 +25,10 @@ def test_sites_txt(tmp_path, monkeypatch):
     assert sources[1].url.endswith("token=segredo")
     assert "segredo" not in sources[1].label          # o segredo não vai para o JSON/site
     assert len(warnings) == 1 and "SEM_VALOR" in warnings[0]
+
+
+def test_prefixo_local(tmp_path):
+    f = tmp_path / "sites.txt"
+    f.write_text("https://a.com/sale\nlocal https://www.patagonia.com/shop/web-specials\n")
+    (a, b), _ = load_sources(f)
+    assert not a.local and b.local and b.store == "Patagonia" and b.url.endswith("/web-specials")

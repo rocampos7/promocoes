@@ -6,10 +6,15 @@
 # Arquivo de produtos de afiliados (CSV/TSV, pode ser .gz). Use ${VARIAVEL} para
 # não expor a URL com senha: ela é lida das variáveis de ambiente / GitHub Secrets.
 #   feed "Nome da Loja" ${NOME_DA_VARIAVEL}
+#
+# Prefixo "local": a fonte é coletada no seu computador (python coletar_no_computador.py),
+# não no GitHub. Para lojas que barram acessos vindos de servidores de nuvem.
+#   local https://www.loja.com/sale
 
-# Patagonia — Web Specials (estava "em manutenção" em 16/12) e guia de presentes
-https://www.patagonia.com/shop/web-specials
-https://www.patagonia.com/gift-guide/
+# Patagonia — Web Specials e guia de presentes. Coletada no seu computador: desde 16/12 a
+# loja mostra "em manutenção" para acessos vindos do GitHub e de outros servidores.
+local https://www.patagonia.com/shop/web-specials
+local https://www.patagonia.com/gift-guide/
 
 # Arc'teryx — sale masculino e feminino
 https://arcteryx.com/us/en/c/mens/sale/wid-rj01r0zl

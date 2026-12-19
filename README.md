@@ -34,7 +34,7 @@ sites.txt ──► run.py ──► tracker/collect.py ──► data/AAAA-MM-D
 
 | Loja | Situação | Como é lida |
 |---|---|---|
-| Patagonia | ⚠️ no GitHub Actions a loja responde "em manutenção" | extrator próprio; desconto **por cor**, cada produto+cor é um item (`...84684.html?dwvar_84684_color=WLWT`) |
+| Patagonia | 💻 coletada no **seu computador** (para o GitHub a loja responde "em manutenção") | extrator próprio; desconto **por cor**, cada produto+cor é um item (`...84684.html?dwvar_84684_color=WLWT`) |
 | Arc'teryx | ✅ | extrator próprio; percorre a página toda (os cartões só são montados quando aparecem na tela) |
 | Carhartt | ✅ | extrator próprio; clica em "See 24 more" até carregar tudo |
 | On | ✅ | extrator próprio na página "Last Season"; clica em "Show more" até carregar tudo; cada produto+cor é um item |
@@ -96,3 +96,52 @@ cd site && python -m http.server 8000   # abrir http://localhost:8000
 ```
 
 O site lê os JSON com `fetch`, então precisa ser aberto por um servidor (não por `file://`).
+
+## Coletar no seu computador (Patagonia)
+
+A Patagonia mostra uma página de "manutenção" para acessos vindos de servidores de nuvem,
+como o GitHub. Por isso as linhas dela no `sites.txt` começam com `local`: o GitHub as pula,
+e o script `coletar_no_computador.py` as coleta pela sua conexão, uma vez por dia, e envia
+o resultado. O GitHub republica o site sozinho (workflow **Publicar site**). Se o seu
+computador ficar 3 dias sem conseguir coletar, a execução diária do GitHub avisa por e-mail.
+
+### Uma vez só: preparar o computador
+
+1. Instale o **Python 3.13** (python.org; no Windows marque "Add python.exe to PATH") e o
+   **Git** (git-scm.com).
+2. Baixe o repositório e instale as dependências:
+
+   ```
+   git clone https://github.com/rocampos7/promocoes.git
+   cd promocoes
+   python -m venv .venv
+   ```
+   Windows: `.venv\Scripts\pip install -r requirements.txt` e
+   `.venv\Scripts\python -m playwright install chromium`
+
+   Mac: `.venv/bin/pip install -r requirements.txt` e
+   `.venv/bin/python -m playwright install chromium`
+3. Rode uma vez à mão (no Windows, `.venv\Scripts\python`):
+
+   ```
+   .venv/bin/python coletar_no_computador.py
+   ```
+   Na primeira vez o Git pede para entrar na sua conta do GitHub (abre o navegador).
+   Ao final aparece "enviado ao GitHub" e o site é atualizado em 1–2 minutos.
+
+### Todo dia, sozinho
+
+**Windows** — no Prompt de Comando, dentro da pasta `promocoes`:
+
+```
+schtasks /create /tn "Promocoes Patagonia" /sc daily /st 09:00 /tr "\"%cd%\.venv\Scripts\python.exe\" \"%cd%\coletar_no_computador.py\""
+```
+
+**Mac** — `crontab -e` e acrescente (troque o caminho pelo da sua pasta):
+
+```
+0 9 * * * cd ~/promocoes && .venv/bin/python coletar_no_computador.py
+```
+
+O computador precisa estar ligado (e não dormindo) no horário. Escolha um horário diferente
+das 07:17, quando roda o GitHub. O registro de cada execução fica em `coleta-local.log`.
