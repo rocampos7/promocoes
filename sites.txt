@@ -29,8 +29,9 @@ https://www.on.com/en-us/shop/classics
 # Zara (EUA) — liquidação feminina e masculina. A página traz só os primeiros produtos; o
 # extrator pede a lista completa numa chamada só (endpoint da própria página, permitido no
 # robots.txt). Infantil (s-kids-l12716) ficou de fora para não inflar os dados (~1.600 itens).
-https://www.zara.com/us/en/woman-sale-l5503.html
-https://www.zara.com/us/en/s-man-sale-l10847.html
+# Coletada no seu computador: desde 26/12 a Zara responde 403 (Akamai) para o GitHub.
+local https://www.zara.com/us/en/woman-sale-l5503.html
+local https://www.zara.com/us/en/s-man-sale-l10847.html
 
 # Bloqueiam acesso automatizado (anti-robô). Ative quando tiver o feed de afiliados:
 # feed "The North Face" ${TNF_FEED_URL}

@@ -52,7 +52,7 @@ sites.txt ──► run.py ──► tracker/collect.py ──► data/AAAA-MM-D
 | Arc'teryx | ✅ | extrator próprio; percorre a página toda (os cartões só são montados quando aparecem na tela) |
 | Carhartt | ✅ | extrator próprio; clica em "See 24 more" até carregar tudo |
 | On | ✅ | extrator próprio na página "Last Season"; clica em "Show more" até carregar tudo; cada produto+cor é um item |
-| Zara | ✅ liquidação feminina e masculina (EUA) | extrator próprio; a página mostra só ~80 produtos, então pede a lista completa da categoria numa única chamada ao endpoint que o próprio site usa (`/category/<id>/products?ajax=true`, permitido no robots.txt) — ~3.300 itens |
+| Zara | 💻 coletada no **seu computador** (para o GitHub a loja responde 403 do Akamai); liquidação feminina e masculina (EUA) | extrator próprio; a página mostra só ~80 produtos, então pede a lista completa da categoria numa única chamada ao endpoint que o próprio site usa (`/category/<id>/products?ajax=true`, permitido no robots.txt) — ~3.300 itens |
 | The North Face | 🚫 anti-robô (PerimeterX) | usar feed de afiliados |
 | Columbia | 🚫 anti-robô (PerimeterX/Cloudflare) | usar feed de afiliados |
 | New Balance | 🚫 403 do Akamai na página de ofertas | usar feed de afiliados |
@@ -113,10 +113,10 @@ cd site && python -m http.server 8000   # abrir http://localhost:8000
 
 O site lê os JSON com `fetch`, então precisa ser aberto por um servidor (não por `file://`).
 
-## Coletar no seu computador (Patagonia)
+## Coletar no seu computador (Patagonia e Zara)
 
-A Patagonia mostra uma página de "manutenção" para acessos vindos de servidores de nuvem,
-como o GitHub. Por isso as linhas dela no `sites.txt` começam com `local`: o GitHub as pula,
+A Patagonia mostra uma página de "manutenção" e a Zara responde 403 para acessos vindos de
+servidores de nuvem, como o GitHub. Por isso as linhas delas no `sites.txt` começam com `local`: o GitHub as pula,
 e o script `coletar_no_computador.py` as coleta pela sua conexão, uma vez por dia, e envia
 o resultado. O GitHub republica o site sozinho (workflow **Publicar site**). Se o seu
 computador ficar 3 dias sem conseguir coletar, a execução diária do GitHub avisa por e-mail.
