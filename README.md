@@ -60,6 +60,7 @@ sites.txt ──► run.py ──► tracker/collect.py ──► data/AAAA-MM-D
 | Ortovox | 🚫 403 em todas as páginas, inclusive a inicial | usar feed de afiliados |
 | Lacoste | 🚫 403 do Akamai já na página inicial (lacoste.com/us) | usar feed de afiliados |
 | Ralph Lauren | 🚫 anti-robô (PerimeterX, "Press & Hold") já na página inicial | usar feed de afiliados |
+| Salomon | 🚫 anti-robô (PerimeterX, com captcha) já na página inicial (salomon.com/en-us) | usar feed de afiliados |
 | Norrøna | 🔒 o outlet (`/us/en/products/reduced`) só mostra preços para membros logados do programa de fidelidade | sem preço público na página |
 
 Quando a listagem mostra uma **faixa de preços** (ex.: "$900 riscado, $630 – $900"), o item é salvo
