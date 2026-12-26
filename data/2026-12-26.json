@@ -1,6 +1,6 @@
 {
  "date": "2026-12-26",
- "generated_at": "2026-12-26T02:53:49-03:00",
+ "generated_at": "2026-12-26T13:34:26-03:00",
  "first_run": false,
  "sources": [
   {
@@ -27,7 +27,7 @@
    "kind": "page",
    "status": "ok",
    "message": "extrator carhartt.com",
-   "count": 305,
+   "count": 304,
    "compared_with": "2026-12-25"
   },
   {
@@ -60,10 +60,10 @@
  ],
  "warnings": [],
  "summary": {
-  "total": 4229,
+  "total": 4228,
   "novos": 3241,
   "baixou": 0,
-  "saiu": 0
+  "saiu": 1
  },
  "products": [
   {
@@ -57057,23 +57057,6 @@
    "status": "MANTEVE"
   },
   {
-   "id": "https://www.carhartt.com/product/107393/womens-durham-knit-overshirt",
-   "store": "Carhartt",
-   "source": "https://www.carhartt.com/c/sale",
-   "name": "Women's Durham Knit Overshirt",
-   "price": 33.99,
-   "old_price": 67.99,
-   "discount_pct": 50,
-   "currency": "USD",
-   "price_from": true,
-   "audience": "mulher",
-   "url": "https://www.carhartt.com/product/107393/womens-durham-knit-overshirt",
-   "image": "https://imgcdn.carhartt.com/is/image/Carhartt/107393_VA0?$pdp-primary-image-static$",
-   "prev_price": 33.99,
-   "first_seen": "2026-12-16",
-   "status": "MANTEVE"
-  },
-  {
    "id": "https://www.carhartt.com/product/106663/womens-force-relaxed-pocket-polo",
    "store": "Carhartt",
    "source": "https://www.carhartt.com/c/sale",
@@ -68719,5 +68702,22 @@
    "status": "MANTEVE"
   }
  ],
- "removed": []
+ "removed": [
+  {
+   "id": "https://www.carhartt.com/product/107393/womens-durham-knit-overshirt",
+   "store": "Carhartt",
+   "source": "https://www.carhartt.com/c/sale",
+   "name": "Women's Durham Knit Overshirt",
+   "price": 33.99,
+   "old_price": 67.99,
+   "discount_pct": 50,
+   "currency": "USD",
+   "url": "https://www.carhartt.com/product/107393/womens-durham-knit-overshirt",
+   "image": "https://imgcdn.carhartt.com/is/image/Carhartt/107393_VA0?$pdp-primary-image-static$",
+   "price_from": true,
+   "audience": "mulher",
+   "status": "SAIU",
+   "first_seen": "2026-12-16"
+  }
+ ]
 }
