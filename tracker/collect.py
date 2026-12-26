@@ -88,7 +88,7 @@ def collect(sources, robots=None, gate=None):
     pages = [s for s in sources if s.kind == "page"]
     results = []
     if pages:
-        robots = robots or polite.Robots()
+        robots = robots or polite.shared_robots()
         gate = gate or polite.HostGate()
         with browser() as ctx:
             for src in pages:

@@ -23,8 +23,8 @@ sites.txt ──► run.py ──► tracker/collect.py ──► data/AAAA-MM-D
    **Boas maneiras** (`tracker/polite.py`):
    - uma página por vez, uma vez por dia, com pelo menos 20 s entre páginas do mesmo domínio
      (`PROMO_TRACKER_MIN_INTERVAL`), ou o `Crawl-delay` do robots.txt, se maior;
-   - lê o **robots.txt** de cada domínio e não visita o que ele proíbe (RFC 9309: robots.txt
-     com 4xx = sem regras; com 5xx ou sem resposta = domínio pulado no dia);
+   - lê o **robots.txt** de cada domínio e não visita o que ele proíbe (RFC 9309, com curingas
+     `*` e `$`; robots.txt com 4xx = sem regras; com 5xx ou sem resposta = domínio pulado no dia);
    - **429**: espera o `Retry-After` (até 2 min) e tenta **uma** vez; se a loja pedir mais
      tempo ou recusar de novo, as outras páginas dela ficam para o dia seguinte;
    - **403 nunca é repetido**, e depois de uma recusa o domínio não é mais visitado na execução;
@@ -52,6 +52,7 @@ sites.txt ──► run.py ──► tracker/collect.py ──► data/AAAA-MM-D
 | Arc'teryx | ✅ | extrator próprio; percorre a página toda (os cartões só são montados quando aparecem na tela) |
 | Carhartt | ✅ | extrator próprio; clica em "See 24 more" até carregar tudo |
 | On | ✅ | extrator próprio na página "Last Season"; clica em "Show more" até carregar tudo; cada produto+cor é um item |
+| Zara | ✅ liquidação feminina e masculina (EUA) | extrator próprio; a página mostra só ~80 produtos, então pede a lista completa da categoria numa única chamada ao endpoint que o próprio site usa (`/category/<id>/products?ajax=true`, permitido no robots.txt) — ~3.300 itens |
 | The North Face | 🚫 anti-robô (PerimeterX) | usar feed de afiliados |
 | Columbia | 🚫 anti-robô (PerimeterX/Cloudflare) | usar feed de afiliados |
 | New Balance | 🚫 403 do Akamai na página de ofertas | usar feed de afiliados |

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from .urls import clean_url, store_name
 
 STORE_NAMES = {"patagonia": "Patagonia", "thenorthface": "The North Face", "columbia": "Columbia",
-               "arcteryx": "Arc'teryx", "carhartt": "Carhartt", "newbalance": "New Balance", "on": "On"}
+               "arcteryx": "Arc'teryx", "carhartt": "Carhartt", "newbalance": "New Balance", "on": "On", "zara": "Zara"}
 
 
 @dataclass

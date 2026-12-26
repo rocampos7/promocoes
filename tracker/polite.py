@@ -3,7 +3,7 @@
 - **Identificação.** Todo acesso leva o token `PromoTracker/<versão>`. Com a variável
   PROMO_TRACKER_CONTACT (URL do projeto ou e-mail), ele vira `PromoTracker/1.1 (+contato)`,
   para que a equipe da loja saiba quem é e como pedir para parar.
-- **robots.txt** (RFC 9309). Lido uma vez por domínio a cada execução. Página proibida não é
+- **robots.txt** (RFC 9309, com curingas `*` e `$`). Lido uma vez por domínio a cada execução. Página proibida não é
   visitada. robots.txt com 4xx (inclusive 403) = sem regras; com 5xx ou sem resposta = tudo
   proibido nesta execução, como manda a RFC.
 - **Uma página por vez, com intervalo** de pelo menos PROMO_TRACKER_MIN_INTERVAL segundos
@@ -16,11 +16,11 @@ import email.utils
 import logging
 import os
 import random
+import re
 import time
 import urllib.error
 import urllib.request
-import urllib.robotparser
-from urllib.parse import urlsplit
+from urllib.parse import quote, unquote, urlsplit
 
 log = logging.getLogger("tracker")
 
@@ -79,6 +79,79 @@ def _get(url, timeout):
         return None, b""
 
 
+def _rule_regex(path):
+    """Caminho de regra do robots.txt -> regex: `*` = qualquer sequência, `$` final = fim."""
+    end = path.endswith("$")
+    body = path[:-1] if end else path
+    return re.compile("".join(".*" if ch == "*" else re.escape(ch) for ch in body) + ("$" if end else ""))
+
+
+def _norm(path):
+    """Normaliza %XX para comparar regra e URL do mesmo jeito (RFC 9309 §2.2.2)."""
+    return quote(unquote(path), safe="/?=&*$:@!,;+~-._")
+
+
+class RobotsRules:
+    """Regras de um robots.txt segundo a RFC 9309: grupos por user-agent, curingas `*` e `$`,
+    a regra mais longa vence e, no empate, Allow vence. Crawl-delay (não padrão) também é lido."""
+
+    def __init__(self, text="", allow_all=False, disallow_all=False):
+        self.allow_all, self.disallow_all = allow_all, disallow_all
+        self.groups = []                    # [(agentes, regras, crawl_delay)]
+        agents, rules, delay, in_rules = [], [], None, False
+        for raw in text.splitlines():
+            line = raw.split("#", 1)[0].strip()
+            if ":" not in line:
+                continue
+            key, value = (x.strip() for x in line.split(":", 1))
+            key = key.lower()
+            if key == "user-agent":
+                if in_rules:                # começa um grupo novo
+                    self.groups.append((agents, rules, delay))
+                    agents, rules, delay, in_rules = [], [], None, False
+                agents.append(value.lower())
+            elif key in ("allow", "disallow") and agents:
+                in_rules = True
+                if value:                   # "Disallow:" vazio não proíbe nada
+                    rules.append((key == "allow", _norm(value)))
+            elif key == "crawl-delay" and agents:
+                in_rules = True
+                try:
+                    delay = float(value)
+                except ValueError:
+                    pass
+        if agents:
+            self.groups.append((agents, rules, delay))
+
+    def _group(self, agent):
+        agent = agent.lower()
+        specific = [g for g in self.groups if agent in g[0]]
+        chosen = specific or [g for g in self.groups if "*" in g[0]]
+        rules = [r for g in chosen for r in g[1]]
+        delays = [g[2] for g in chosen if g[2] is not None]
+        return rules, (max(delays) if delays else None)
+
+    def can_fetch(self, agent, url):
+        if self.disallow_all:
+            return False
+        if self.allow_all:
+            return True
+        parts = urlsplit(url)
+        target = _norm((parts.path or "/") + (f"?{parts.query}" if parts.query else ""))
+        if target == "/robots.txt":
+            return True
+        best = None                         # (comprimento, é_allow)
+        for is_allow, path in self._group(agent)[0]:
+            if _rule_regex(path).match(target):
+                cand = (len(path), is_allow)
+                if best is None or cand > best:
+                    best = cand
+        return best is None or best[1]
+
+    def crawl_delay(self, agent):
+        return self._group(agent)[1]
+
+
 class Robots:
     """robots.txt de cada domínio, lido uma vez por execução."""
 
@@ -86,40 +159,45 @@ class Robots:
         self._fetch, self._agent, self._timeout = fetch, agent, timeout
         self._cache = {}
 
-    def _parser(self, url):
+    def _rules(self, url):
         parts = urlsplit(url)
         origin = f"{parts.scheme}://{parts.netloc}"
         if origin not in self._cache:
             status, body = self._fetch(origin + "/robots.txt", self._timeout)
-            rp = urllib.robotparser.RobotFileParser()
             if status is not None and 200 <= status < 300:
-                rp.parse(body.decode("utf-8", errors="replace").splitlines())
-                note = None
+                rules, note = RobotsRules(body.decode("utf-8", errors="replace")), None
             elif status is not None and 400 <= status < 500:
-                rp.allow_all = True       # RFC 9309 §2.3.1.3: "unavailable" = sem restrições
-                note = f"robots.txt respondeu {status}; tratado como sem regras"
+                # RFC 9309 §2.3.1.3: "unavailable" = sem restrições
+                rules, note = RobotsRules(allow_all=True), f"robots.txt respondeu {status}; tratado como sem regras"
             else:
-                rp.disallow_all = True    # RFC 9309 §2.3.1.4: "unreachable" = tudo proibido
+                # RFC 9309 §2.3.1.4: "unreachable" = tudo proibido
+                rules = RobotsRules(disallow_all=True)
                 note = f"robots.txt inacessível (HTTP {status}); domínio pulado nesta execução"
             if note:
                 log.info("%s: %s", parts.netloc, note)
-            self._cache[origin] = (rp, note)
+            self._cache[origin] = (rules, note)
         return self._cache[origin]
 
     def allowed(self, url):
         """(permitido, motivo_se_não)."""
-        rp, note = self._parser(url)
-        if rp.can_fetch(self._agent, url):
+        rules, note = self._rules(url)
+        if rules.can_fetch(self._agent, url):
             return True, None
         return False, note or f"robots.txt não permite {urlsplit(url).path or '/'} para {self._agent}"
 
     def crawl_delay(self, url):
-        rp, _ = self._parser(url)
-        try:
-            d = rp.crawl_delay(self._agent)
-        except Exception:  # noqa: BLE001 — robots.txt malformado
-            return None
-        return float(d) if d else None
+        return self._rules(url)[0].crawl_delay(self._agent)
+
+
+_SHARED_ROBOTS = None
+
+
+def shared_robots():
+    """Uma cópia por execução, para a coleta e os extratores não buscarem o robots.txt duas vezes."""
+    global _SHARED_ROBOTS
+    if _SHARED_ROBOTS is None:
+        _SHARED_ROBOTS = Robots()
+    return _SHARED_ROBOTS
 
 
 class HostGate:

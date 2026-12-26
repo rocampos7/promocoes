@@ -35,6 +35,34 @@ def test_robots_regras_e_cache():
     assert calls == ["https://loja.com/robots.txt"]             # lido uma vez só
 
 
+def test_robots_curingas_e_regra_mais_longa():
+    r = polite.RobotsRules("""User-agent: *
+Disallow: /*/shop/
+Disallow: *?ref=
+Disallow: /*/-c2
+Disallow: /?*
+Disallow: /*.pdf$
+Disallow: /promo
+Allow: /promo/sale
+""")
+    ok = lambda u: r.can_fetch("PromoTracker", "https://z.com" + u)
+    assert ok("/us/en/woman-sale-l5503.html")
+    assert not ok("/us/en/shop/cart")
+    assert not ok("/us/en/blazer-p1.html?ref=home")
+    assert not ok("/us/en/-c2432717.html")
+    assert not ok("/?q=1") and ok("/")
+    assert not ok("/docs/a.pdf") and ok("/docs/a.pdf.html")      # `$` = fim do caminho
+    assert not ok("/promo/x") and ok("/promo/sale/1")             # Allow mais longo vence
+    assert ok("/robots.txt")
+
+
+def test_robots_grupo_especifico_e_empate():
+    r = polite.RobotsRules("User-agent: *\nDisallow: /\n\nUser-agent: promotracker\nAllow: /a\nDisallow: /a\n")
+    assert r.can_fetch("PromoTracker", "https://z.com/a")             # empate: Allow vence
+    assert not polite.RobotsRules("User-agent: *\nDisallow: /\n").can_fetch("PromoTracker", "https://z.com/a")
+    assert polite.RobotsRules("User-agent: *\nDisallow:\n").can_fetch("PromoTracker", "https://z.com/a")
+
+
 def test_robots_4xx_libera_e_5xx_ou_rede_proibe():
     assert robots_with(404)[0].allowed("https://loja.com/sale")[0]
     assert robots_with(403)[0].allowed("https://loja.com/sale")[0]
