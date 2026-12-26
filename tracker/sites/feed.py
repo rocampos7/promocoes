@@ -8,7 +8,8 @@ import csv
 import gzip
 import io
 import re
-import urllib.request
+
+from ..polite import fetch_bytes
 
 COLS = {
     "name":  ["title", "name", "product_name", "product name", "productname"],
@@ -59,6 +60,4 @@ def parse(data: bytes):
 
 
 def fetch(url, timeout=120):
-    req = urllib.request.Request(url, headers={"User-Agent": "PromoTracker/1.0"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return parse(resp.read())
+    return parse(fetch_bytes(url, timeout=timeout))

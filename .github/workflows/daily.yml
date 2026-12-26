@@ -45,6 +45,9 @@ jobs:
           TNF_FEED_URL: ${{ secrets.TNF_FEED_URL }}
           COLUMBIA_FEED_URL: ${{ secrets.COLUMBIA_FEED_URL }}
           NEWBALANCE_FEED_URL: ${{ secrets.NEWBALANCE_FEED_URL }}
+          # Contato que vai no User-Agent: PromoTracker/1.1 (+contato). Opcional.
+          # Settings → Secrets and variables → Actions → Variables → PROMO_TRACKER_CONTACT
+          PROMO_TRACKER_CONTACT: ${{ vars.PROMO_TRACKER_CONTACT }}
         run: python run.py
 
       - name: Salvar o histórico no repositório

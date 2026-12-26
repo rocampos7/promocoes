@@ -4,8 +4,11 @@ import re
 from contextlib import contextmanager
 from playwright.sync_api import sync_playwright
 
-UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-      "(KHTML, like Gecko) Chrome/131.0 Safari/537.36 PromoTracker/1.0")
+from .polite import product_token, retry_after_seconds
+
+# Base de navegador comum (as lojas montam a página para ela) + identificação do robô.
+UA_BASE = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+           "(KHTML, like Gecko) Chrome/131.0 Safari/537.36")
 
 BLOCK_PATTERNS = re.compile(
     r"access denied|access to this page has been denied|press & hold|before we continue|request blocked|are you a robot|verify you are human|captcha|"
@@ -20,6 +23,14 @@ UNAVAILABLE_PATTERNS = re.compile(
 
 class Blocked(Exception):
     """A loja recusou o acesso automatizado (anti-robô, 403, 429)."""
+
+
+class RateLimited(Blocked):
+    """HTTP 429: a loja pediu para ir mais devagar. retry_after em segundos, se informado."""
+
+    def __init__(self, message, retry_after=None):
+        super().__init__(message)
+        self.retry_after = retry_after
 
 
 class Unavailable(Exception):
@@ -40,7 +51,7 @@ def browser():
     with sync_playwright() as p:
         exe = os.environ.get("PW_CHROMIUM")  # opcional: navegador já instalado
         b = p.chromium.launch(executable_path=exe) if exe else p.chromium.launch()
-        ctx = b.new_context(user_agent=UA, locale="en-US", viewport={"width": 1366, "height": 900})
+        ctx = b.new_context(user_agent=f"{UA_BASE} {product_token()}", locale="en-US", viewport={"width": 1366, "height": 900})
         try:
             yield ctx
         finally:
@@ -53,6 +64,10 @@ def load(ctx, url, wait_ms=4000, scrolls=4):
     page = ctx.new_page()
     resp = page.goto(url, wait_until="domcontentloaded", timeout=60000)
     status = resp.status if resp else None
+    if status == 429:
+        retry = retry_after_seconds(resp.headers.get("retry-after"))
+        page.close()
+        raise RateLimited(f"HTTP 429 (Retry-After: {resp.headers.get('retry-after') or '—'})", retry)
     page.wait_for_timeout(wait_ms)
     title = page.title()
     text = title + " " + _all_text(page)

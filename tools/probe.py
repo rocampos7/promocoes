@@ -13,16 +13,23 @@ sys.path.insert(0, str(ROOT))
 from tracker.browser import browser, load, jsonld_blocks, Blocked, Partial, Unavailable  # noqa: E402
 from tracker.collect import extract_from_page  # noqa: E402
 from tracker.jsonld import parse_blocks  # noqa: E402
+from tracker.polite import Robots  # noqa: E402
 from tracker.urls import clean_url, store_name  # noqa: E402
 
 OUT = ROOT / "probe-out"
 OUT.mkdir(exist_ok=True)
 
+robots = Robots()
 with browser() as ctx:
     for raw in sys.argv[1:]:
         url = clean_url(raw)
         key = store_name(url)
         print(f"\n=== {key}: {url}")
+        ok, why = robots.allowed(url)
+        if not ok:
+            print(f"  ROBOTS.TXT: {why} — página não visitada")
+            continue
+        print("  robots.txt: permitido | Crawl-delay:", robots.crawl_delay(url) or "—")
         try:
             page, status = load(ctx, url)
             (OUT / f"{key}.html").write_text(page.content())
